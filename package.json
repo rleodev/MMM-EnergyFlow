@@ -1,0 +1,10 @@
+{
+  "name": "mmm-energyflow",
+  "version": "1.0.0",
+  "description": "MagicMirror² Modul: Energiefluss PV, Netz, Haus, Batterie per Modbus",
+  "main": "MMM-EnergyFlow.js",
+  "license": "MIT",
+  "dependencies": {
+    "modbus-serial": "^8.0.25"
+  }
+}

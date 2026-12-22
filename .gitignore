@@ -1,0 +1,6 @@
+# Ignore all files
+/source
+.zip
+/docs
+.txt
+.png

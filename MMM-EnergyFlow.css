@@ -1,0 +1,204 @@
+/* ==========================================================================
+   MMM-EnergyFlow – Aussehen
+   ==========================================================================
+
+   SCHNELLE ANPASSUNG
+   Alle Farben und Schriftgrößen stehen als Variablen (--ef-...) im ersten
+   Block unten. Dort einfach den Wert ändern.
+
+   Besser: Die Datei hier nicht anfassen, sondern in MagicMirror/css/custom.css
+   überschreiben. Dann bleibt die Einstellung bei einem Modul-Update erhalten:
+
+       .energyflow {
+         --ef-energy-color: #ffffff;   // Summen weiß
+         --ef-energy-size: 13px;       // Summen größer
+         --ef-plant-size: 20px;        // Anlagenstatus größer
+       }
+
+   WICHTIG zu den Größen:
+   - "-size" der Summen, Namen und Leistungswerte (--ef-energy-size,
+     --ef-caption-size) gelten innerhalb der Grafik (SVG). Sie skalieren mit
+     der Modulbreite (config.width, Standard 360 px):
+         tatsächliche Größe = Wert × width / 400
+     Beispiel: 10.5px bei width 360 ergibt ca. 9,5 px auf dem Bildschirm.
+   - --ef-plant-size (Anlagenstatus) und --ef-caption-size liegen außerhalb
+     der Grafik und sind normale Pixel.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   1. EINSTELLUNGEN (hier ändern)
+   -------------------------------------------------------------------------- */
+.energyflow {
+  /* Farben der vier Knoten und ihrer Flusslinien */
+  --ef-pv: #ffc533;
+  --ef-grid: #5aa9ff;
+  --ef-house: #ffffff;
+  --ef-battery: #4cd97b;
+
+  /* SUMMEN (Zählerwerte unter den Knoten, z. B. "Bezug 4,31 MWh") */
+  --ef-energy-color: #888888;   /* Schriftfarbe */
+  --ef-energy-size: 10.5px;     /* Schriftgröße (skaliert mit der Breite, s. o.) */
+  --ef-energy-weight: 400;      /* 400 = normal, 700 = fett */
+
+  /* Zeile "Tageswerte seit 00:00" / "Gesamtzähler" unter der Grafik */
+  --ef-caption-color: #666666;
+  --ef-caption-size: 12px;      /* normale Pixel */
+
+  /* ANLAGENSTATUS (Kapsel oben: "Anlage: OK") */
+  --ef-plant-size: 15px;        /* Schriftgröße in normalen Pixeln */
+  --ef-plant-weight: 400;
+  /* Schriftfarbe und Rahmenfarbe je Zustand (Register 222) */
+  --ef-state-ok: #4cd97b;       /* 0 = OK */
+  --ef-state-ok-border: #1d5a35;
+  --ef-state-info: #5aa9ff;     /* 1 = Info */
+  --ef-state-info-border: #1f4a7a;
+  --ef-state-warning: #ffc533;  /* 2 = Warnung */
+  --ef-state-warning-border: #7a5f10;
+  --ef-state-fault: #ff5a5a;    /* 3 = Störung */
+  --ef-state-fault-border: #7a2222;
+
+  /* Hauptwerte in den Kreisen (z. B. "5,2 kW"), Zusatztext und Namen */
+  --ef-value-color: #ffffff;
+  --ef-value-size: 16px;        /* skaliert mit der Breite */
+  --ef-sub-color: #aaaaaa;      /* "Bezug", "Einspeisung", "76 %" */
+  --ef-sub-size: 11px;          /* skaliert mit der Breite */
+  --ef-label-color: #999999;    /* "PV", "Netz", "Haus", "Batterie" */
+  --ef-label-size: 14px;        /* skaliert mit der Breite */
+
+  /* Grundlayout des Moduls */
+  margin: 0 auto;
+  text-align: center;
+  transition: opacity .5s;      /* sanftes Abblenden bei veralteten Daten */
+}
+
+/* Die Grafik füllt die Modulbreite; overflow: visible, damit Texte außerhalb
+   der Kreise (Namen, Summen) nicht abgeschnitten werden. */
+.energyflow svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* Bei Fehler oder veralteten Daten wird die Grafik abgedunkelt
+   (Klasse ef-stale setzt das JavaScript). */
+.energyflow.ef-stale svg { opacity: .35; }
+
+
+/* --------------------------------------------------------------------------
+   2. FLUSSLINIEN
+   -------------------------------------------------------------------------- */
+
+/* Graue Grundlinie: immer sichtbar, zeigt den möglichen Weg */
+.ef-track { fill: none; stroke: #333; stroke-width: 2; }
+
+/* Animierte Punkte auf der Linie. Unsichtbar, solange kein Fluss besteht
+   (opacity 0); mit ef-active werden sie sichtbar und laufen. */
+.ef-flow {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 18;                 /* Punktlänge / Lücke: 2 und 18 */
+  opacity: 0;
+  animation: ef-move 1.6s linear infinite; /* Grundtempo (langsam) */
+}
+.ef-flow.ef-active { opacity: 1; }
+.ef-flow.ef-reverse { animation-direction: reverse; } /* Gegenrichtung */
+/* Keine Animation: wenn config.animate false ist oder kein Fluss besteht */
+.ef-flow.ef-still, .ef-flow:not(.ef-active) { animation: none; }
+
+/* Tempostufen 1-4 (Stufe 0 = Grundtempo oben). Kleinere Zeit = schneller.
+   Die Stufe wählt das JavaScript anhand der Leistung (config.maxPower). */
+.ef-speed-1 { animation-duration: 1.2s; }
+.ef-speed-2 { animation-duration: .9s; }
+.ef-speed-3 { animation-duration: .65s; }
+.ef-speed-4 { animation-duration: .45s; }
+
+/* Farbe der Punkte richtet sich nach der Quelle der Energie */
+.ef-src-pv { stroke: var(--ef-pv); }
+.ef-src-grid { stroke: var(--ef-grid); }
+.ef-src-battery { stroke: var(--ef-battery); }
+
+/* Verschiebt das Strichmuster um eine Periode (2+18=20, zweimal = 40) */
+@keyframes ef-move { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+
+
+/* --------------------------------------------------------------------------
+   3. KNOTEN (Kreise mit Symbol und Werten)
+   -------------------------------------------------------------------------- */
+
+/* "color" setzt die Farbe des Knotens; Ring und Symbol verwenden
+   "currentColor" und übernehmen sie. */
+.ef-pv { color: var(--ef-pv); }
+.ef-grid { color: var(--ef-grid); }
+.ef-house { color: var(--ef-house); }
+.ef-battery { color: var(--ef-battery); }
+
+.ef-ring { fill: #000; stroke: currentColor; stroke-width: 2.5; }
+/* Batterie: Ring blass, darüber der Ladestand-Bogen in voller Farbe */
+.ef-battery .ef-ring { stroke-opacity: .25; stroke-width: 5; }
+.ef-soc { fill: none; stroke: currentColor; stroke-width: 5; }
+.ef-icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+
+/* Alle Texte in der Grafik werden an ihrer Mitte ausgerichtet */
+.ef-node text { text-anchor: middle; }
+
+.ef-value { fill: var(--ef-value-color); font-size: var(--ef-value-size); font-weight: 700; } /* "5,2 kW" */
+.ef-sub   { fill: var(--ef-sub-color);   font-size: var(--ef-sub-size); }                      /* "Bezug", "76 %" */
+.ef-label { fill: var(--ef-label-color); font-size: var(--ef-label-size); }                    /* "PV", "Netz" ... */
+
+/* Knoten ohne Fluss werden abgeblendet (Batterie ausgenommen) */
+.ef-idle { opacity: .5; }
+
+
+/* --------------------------------------------------------------------------
+   4. SUMMEN (Zählerwerte, config.showEnergy)
+   --------------------------------------------------------------------------
+   Das sind die Textzeilen "Bezug 4,31 MWh", "Erzeugung 21,46 MWh" usw. */
+.ef-energy {
+  fill: var(--ef-energy-color);       /* Schriftfarbe: bei SVG-Text "fill", nicht "color" */
+  font-size: var(--ef-energy-size);
+  font-weight: var(--ef-energy-weight);
+}
+
+/* Zeile unter der Grafik: "Tageswerte seit 00:00" bzw. "Gesamtzähler" */
+.ef-caption { color: var(--ef-caption-color); font-size: var(--ef-caption-size); line-height: 1.3; margin-top: 2px; }
+.ef-caption:empty { display: none; }
+
+
+/* --------------------------------------------------------------------------
+   5. ANLAGENSTATUS (config.showStatus)
+   --------------------------------------------------------------------------
+   Die Kapsel über der Grafik. Der Text wird vom JavaScript gesetzt, die
+   Zustandsklasse (ef-state-0 ... ef-state-3) bestimmt die Farbe. */
+.ef-plant {
+  display: inline-block;
+  min-height: 1.4em;
+  margin-bottom: 4px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: #fff;                         /* Rückfall, falls kein Zustand bekannt ist */
+  font-size: var(--ef-plant-size);
+  font-weight: var(--ef-plant-weight);
+  line-height: 1.4em;
+}
+.ef-plant:empty { display: none; }     /* ausgeblendet, wenn kein Text da ist */
+
+/* Farbiger Punkt vor dem Text; übernimmt die Textfarbe (currentColor) */
+.ef-plant::before {
+  content: "";
+  display: inline-block;
+  width: .6em;
+  height: .6em;
+  margin-right: .5em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Farbe je Zustand: Schrift/Punkt und Rahmen (Werte oben bei den Variablen) */
+.ef-state-0 { color: var(--ef-state-ok);      border: 1px solid var(--ef-state-ok-border); }
+.ef-state-1 { color: var(--ef-state-info);    border: 1px solid var(--ef-state-info-border); }
+.ef-state-2 { color: var(--ef-state-warning); border: 1px solid var(--ef-state-warning-border); }
+.ef-state-3 { color: var(--ef-state-fault);   border: 1px solid var(--ef-state-fault-border); }
+
+
+/* --------------------------------------------------------------------------
+   6. STATUSMELDUNG (Fehler, "Warte auf Daten …", "Daten veraltet")
+   -------------------------------------------------------------------------- */
+.ef-status { color: #e8a35c; min-height: 1.2em; }

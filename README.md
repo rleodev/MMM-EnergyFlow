@@ -7,7 +7,7 @@ Das Modul liest nur, es schreibt nie in Register.
 ## Screenshot
 <img src="screenshot.png" alt="MMM-EnergyFlow preview" width="500">
 
-## Installation
+## Installation 
 
 Das Repository in dein Verzeichnis klonen und installieren:
 
@@ -27,7 +27,7 @@ Das Repository in dein Verzeichnis klonen und installieren:
 ## 2. Anlage anbinden
 
 ### FENECON (FEMS)
-Laut FENECON-Doku ist "Modbus/TCP Lesezugriff" ab Werk enthalten.
+Laut FENECON-Doku ist "Modbus/TCP Lesezugriff" ab Werk enthalten.  
 IP-Adresse ist die des FEMS, nicht die des Wechselrichters.
 
     config: {

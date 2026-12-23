@@ -1,7 +1,11 @@
 # MMM-EnergyFlow
 
-MagicMirror²-Modul: Energiefluss zwischen PV, Netz, Haus und Batterie, gelesen per Modbus TCP oder RTU.
-Das Modul liest nur, es schreibt nie in Register.
+MagicMirror²-Modul: Energiefluss zwischen PV, Netz, Haus und Batterie, gelesen per Modbus TCP oder RTU für Fencon Wechselrichter Home 6, 10 oder 15.  
+Die App Modbus lesen ist bei den Fenecon Home-Systemen vorinstalliert.  
+Das Modul liest nur, es schreibt nie in Register.  
+
+## Screenshot
+<img src="screenshot.png" alt="MMM-EnergyFlow preview" width="800">
 
 ## Installation
 
@@ -41,13 +45,17 @@ Status und Zähler sind standardmäßig aus und werden in der Config eingeschalt
     }
 
 Zusätzlich gelesen werden Anlagenstatus 222 (oben) und die Zähler (float64, Wh) an den Knoten:
-Beladung 383 / Entladung 387 (Batterie), Bezug 359 / Einspeisung 363 (Netz),
-Verbrauch 379 (Haus), Erzeugung 375 (PV). Fehlt ein Zähler, bleibt seine Zeile leer.
+Beladung 383 / Entladung 387 (Batterie),  
+Bezug 359 / Einspeisung 363 (Netz),  
+Verbrauch 379 (Haus),   
+Erzeugung 375 (PV).   
+Fehlt ein Zähler, bleibt seine Zeile leer.
 Die Zähler lassen sich einzeln ändern oder abschalten, z. B. `registers: { energy: { gridSell: null } }`.
 Meldet ein Register keinen gültigen Wert (z. B. Anlage ohne PV), mit
 `registers: { pv: null }` abschalten.
 
 ### Victron (Cerbo GX / Venus)
+Remark: Not tested !!  
 Auf dem GX-Gerät "Modbus TCP" unter den Diensten aktivieren.
 
     config: {
@@ -59,6 +67,7 @@ Hat die Anlage keine PV an einem der Eingänge und liefert das Register einen Fe
 `registers.pv` selbst setzen (z. B. nur Register 850).
 
 ### Huawei SUN2000 + LUNA2000 + Smart Power Sensor
+Remark: Not tested !!  
 Modbus TCP im Wechselrichter bzw. Dongle freischalten (Installateur-Zugang).
 Meist ist nur eine Verbindung gleichzeitig möglich.
 
@@ -71,6 +80,7 @@ Meist ist nur eine Verbindung gleichzeitig möglich.
 Ohne Batterie: `registers: { battery: null, soc: null }`
 
 ### Eigene Register (alle anderen Geräte)
+Remark: Not tested !!  
 Die Adressen unten sind Platzhalter. Die richtigen stehen im Modbus-Handbuch des Geräts.
 
     config: {

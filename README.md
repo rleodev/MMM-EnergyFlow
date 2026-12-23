@@ -5,13 +5,15 @@ Die App Modbus lesen ist bei den Fenecon Home-Systemen vorinstalliert.
 Das Modul liest nur, es schreibt nie in Register.  
 
 ## Screenshot
-<img src="screenshot.png" alt="MMM-EnergyFlow preview" width="800">
+<img src="screenshot.png" alt="MMM-EnergyFlow preview" width="500">
 
 ## Installation
 
-Ordner nach `MagicMirror/modules/` kopieren, dann:
+Das Repository in dein Verzeichnis klonen und installieren:
 
-    cd ~/MagicMirror/modules/MMM-EnergyFlow
+    cd ~/MagicMirror/modules
+    git clone https://github.com/rleodev/MMM-EnergyFlow.git
+    cd ~/MMM-EnergyFlow
     npm install --omit=dev
 
 ## 1. Erst im Demo-Modus testen (`config/config.js`)
@@ -44,7 +46,7 @@ Status und Zähler sind standardmäßig aus und werden in der Config eingeschalt
       energyMode: "daily"        // "total" = Gesamtzähler, "daily" = Tageswerte seit 00:00
     }
 
-Zusätzlich gelesen werden Anlagenstatus 222 (oben) und die Zähler (float64, Wh) an den Knoten:
+Zusätzlich gelesen werden Anlagenstatus 222 (oben) und die Zähler (float64, Wh) an den Knoten:  
 Beladung 383 / Entladung 387 (Batterie),  
 Bezug 359 / Einspeisung 363 (Netz),  
 Verbrauch 379 (Haus),   
@@ -55,7 +57,7 @@ Meldet ein Register keinen gültigen Wert (z. B. Anlage ohne PV), mit
 `registers: { pv: null }` abschalten.
 
 ### Victron (Cerbo GX / Venus)
-Remark: Not tested !!  
+Anmerkung: Aktuell nicht getestet !!  
 Auf dem GX-Gerät "Modbus TCP" unter den Diensten aktivieren.
 
     config: {
@@ -67,7 +69,7 @@ Hat die Anlage keine PV an einem der Eingänge und liefert das Register einen Fe
 `registers.pv` selbst setzen (z. B. nur Register 850).
 
 ### Huawei SUN2000 + LUNA2000 + Smart Power Sensor
-Remark: Not tested !!  
+Anmerkung: Aktuell nicht getestet !!    
 Modbus TCP im Wechselrichter bzw. Dongle freischalten (Installateur-Zugang).
 Meist ist nur eine Verbindung gleichzeitig möglich.
 
@@ -80,7 +82,7 @@ Meist ist nur eine Verbindung gleichzeitig möglich.
 Ohne Batterie: `registers: { battery: null, soc: null }`
 
 ### Eigene Register (alle anderen Geräte)
-Remark: Not tested !!  
+Anmerkung: Aktuell nicht getestet !!    
 Die Adressen unten sind Platzhalter. Die richtigen stehen im Modbus-Handbuch des Geräts.
 
     config: {
@@ -96,6 +98,7 @@ Die Adressen unten sind Platzhalter. Die richtigen stehen im Modbus-Handbuch des
     }
 
 ### Modbus RTU (RS485-USB-Adapter)
+Anmerkung: Aktuell nicht getestet !!  
 
     connection: { type: "rtu", path: "/dev/ttyUSB0", baudRate: 9600, parity: "none", unitId: 1 }
 

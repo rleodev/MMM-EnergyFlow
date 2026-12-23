@@ -5,7 +5,7 @@ Die App Modbus lesen ist bei den Fenecon Home-Systemen vorinstalliert.
 Das Modul liest nur, es schreibt nie in Register.  
 
 ## Screenshot
-<img src="screenshot.png" alt="MMM-EnergyFlow preview" width="500">
+<img src="screenshot2.png" alt="MMM-EnergyFlow preview" width="500">
 
 ## Installation 
 
